@@ -23,6 +23,7 @@ import {
   percent,
   rate,
   sinceSeen,
+  trafficBase,
   uptime,
 } from "@/lib/format";
 import { Country } from "./NodeCard";
@@ -121,6 +122,7 @@ export function MonitorCard({
       ? node.expires_in
       : daysUntil(node.expires_at);
   const used = usage(node);
+  const base = trafficBase(node.traffic_base);
   const isFree = node.price === 0;
   const remaining =
     node.traffic_limit > 0 ? Math.max(0, node.traffic_limit - used) : null;
@@ -274,10 +276,10 @@ export function MonitorCard({
         <div className={`traffic-row ${remaining === 0 ? "is-exhausted" : ""}`}>
           <div className="traffic-copy">
             <small>本期剩余流量</small>
-            <strong>{remaining === null ? "不限量" : bytes(remaining)}</strong>
+            <strong>{remaining === null ? "不限量" : bytes(remaining, undefined, base)}</strong>
             <span>
-              已用 {bytes(used)}
-              {node.traffic_limit > 0 ? ` / ${bytes(node.traffic_limit)}` : ""}
+              已用 {bytes(used, undefined, base)}
+              {node.traffic_limit > 0 ? ` / ${bytes(node.traffic_limit, undefined, base)}` : ""}
             </span>
           </div>
           <div className="traffic-stamp">

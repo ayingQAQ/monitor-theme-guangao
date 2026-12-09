@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
 import { Meter } from "@/components/Meter"
 import type { Node } from "@/lib/api"
-import { bytes, daysUntil, FOREVER, osName, pair, percent, rate, sinceSeen, uptime } from "@/lib/format"
+import { bytes, daysUntil, FOREVER, osName, pair, percent, rate, sinceSeen, trafficBase, uptime } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 // Emitted as files and fetched on first use, so a page carries only the flags its
@@ -137,9 +137,10 @@ function OsIcon({ os }: { os: string }) {
 // Traffic uses the plan's own counting rule, so the bar matches the quota the
 // node is billed against.
 function trafficFoot(node: Node) {
+  const base = trafficBase(node.traffic_base)
   return node.traffic_limit > 0
-    ? pair(monthUsage(node), node.traffic_limit)
-    : `${bytes(monthUsage(node))} / ${FOREVER}`
+    ? pair(monthUsage(node), node.traffic_limit, base)
+    : `${bytes(monthUsage(node), undefined, base)} / ${FOREVER}`
 }
 
 // No date means nothing expires: a permanent host, or one with no renewal set. A
@@ -159,6 +160,7 @@ function Expiry({ node }: { node: Node }) {
 }
 
 export function NodeCard({ node, onOpen }: { node: Node; onOpen: () => void }) {
+  const base = trafficBase(node.traffic_base)
   const m = node.metrics
 
   return (
@@ -237,11 +239,11 @@ export function NodeCard({ node, onOpen }: { node: Node; onOpen: () => void }) {
             </span>
             <span className="tnum inline-flex items-center gap-1.5 text-muted-foreground">
               <ArrowDown className="size-3" />
-              {bytes(node.total_rx)}
+              {bytes(node.total_rx, undefined, base)}
             </span>
             <span className="tnum inline-flex items-center gap-1.5 text-muted-foreground">
               <ArrowUp className="size-3" />
-              {bytes(node.total_tx)}
+              {bytes(node.total_tx, undefined, base)}
             </span>
           </div>
         </>

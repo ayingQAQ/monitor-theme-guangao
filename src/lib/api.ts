@@ -56,6 +56,8 @@ export type Node = {
    */
   expires_in?: number | null
   traffic_limit: number
+  /** Provider byte units, added in Hub 1.6.0. Older hubs use 1024. */
+  traffic_base?: 1000 | 1024
   traffic_mode: string
   traffic_reset_day: number
   total_rx: number

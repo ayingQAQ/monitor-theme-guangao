@@ -9,7 +9,7 @@ import { Country, Status } from "@/components/NodeCard"
 import { api, type Node } from "@/lib/api"
 import {
   axisBytes, axisTop, bytes, clockFor, cycle, despike, quarters, cpuName, FOREVER, money, osName, rate, RATE_FLOOR,
-  rateAxis, tickClock, timeTicks, windows, withGaps,
+  rateAxis, tickClock, timeTicks, trafficBase, windows, withGaps,
 } from "@/lib/format"
 
 type Point = {
@@ -169,6 +169,7 @@ function Fact({ label, value }: { label: string; value?: string | number | null 
  * lost -- which over a month shows a route's evening pattern a day cannot.
  */
 export function NodeDetail({ node, historyDays }: { node: Node; historyDays: number }) {
+  const base = trafficBase(node.traffic_base)
   const m = node.metrics
   return (
     <div className="space-y-4">
@@ -204,7 +205,7 @@ export function NodeDetail({ node, historyDays }: { node: Node; historyDays: num
             .filter(Boolean)
             .join(" · ")}
         />
-        <Fact label="今日流量" value={`↓ ${bytes(node.day_rx)} · ↑ ${bytes(node.day_tx)}`} />
+        <Fact label="今日流量" value={`↓ ${bytes(node.day_rx, undefined, base)} · ↑ ${bytes(node.day_tx, undefined, base)}`} />
         <Fact
           label="续费"
           value={[
